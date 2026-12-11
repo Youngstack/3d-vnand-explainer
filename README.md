@@ -21,7 +21,7 @@ npm.cmd test
 
 这个测试执行静态检查，不等同于实际浏览器交互验收。建议使用 Chrome / Edge 重点检查 7 个章节、鼠标旋转缩放、读写/擦除动画、触控交互及移动端布局。
 
-GitHub Pages 发布后，可从站点首页进入演示，或打开站点下的 `dist/vnand_explainer.html`。
+GitHub Pages 发布后，[打开站点首页](https://youngstack.github.io/3d-vnand-explainer/)即可直接进入交互演示，无需下载或安装。也可[直接打开演示页](https://youngstack.github.io/3d-vnand-explainer/dist/vnand_explainer.html)。
 
 ## 项目结构
 
@@ -34,6 +34,10 @@ GitHub Pages 发布后，可从站点首页进入演示，或打开站点下的 
 - `dist/vnand_explainer.html`：构建产物（此文件可以单独分发）。
 
 ## GitHub 发布
+
+现有仓库使用 **Settings → Pages → Deploy from a branch → `main` → `/(root)`**。根目录的 `index.html` 会自动打开构建后的演示页；更新演示时请同时提交源码和 `dist/vnand_explainer.html`。
+
+首次创建仓库时：
 
 在 Windows PowerShell 中安装并登录 GitHub CLI（`gh auth login`），确认目标仓库尚不存在，然后运行：
 
