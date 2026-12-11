@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D V-NAND 闪存工作原理 · 交互图解</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  .kicker{font-size:12px;letter-spacing:.04em;color:var(--primary);font-weight:600}
+  #panel h2{font-size:18px;font-weight:700;line-height:1.35;margin-top:2px}
+  #panel p{line-height:1.7}
+  .pts{display:flex;flex-direction:column;gap:8px;line-height:1.6}
+  .pts li{display:flex;gap:8px;align-items:flex-start}
+  .pts.num{counter-reset:n}
+  .pts.num li::before{counter-increment:n;content:counter(n);flex:none;width:20px;height:20px;border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:12px;display:grid;place-items:center;margin-top:2px}
+  .sw{flex:none;width:12px;height:12px;border-radius:3px;margin-top:6px;border:1px solid rgba(0,0,0,.15)}
+  .tip{font-size:12px;color:var(--muted-foreground)}
+  .callout{border:1px solid var(--border);border-left:3px solid var(--primary);background:var(--background);border-radius:8px;padding:10px 12px;line-height:1.7}
+  .box{border:1px solid var(--border);background:var(--background);border-radius:10px;padding:10px 12px}
+  .btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--background);color:var(--foreground);font-weight:500;transition:opacity .15s,transform .05s}
+  .btn:hover:not(:disabled){border-color:var(--primary)}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+  .tab{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted-foreground);font-size:13px;flex:none}
+  .tab .n{width:18px;height:18px;border-radius:999px;display:grid;place-items:center;font-size:12px;background:var(--background)}
+  .tab.on{color:var(--primary-foreground);background:var(--primary);border-color:transparent}
+  .tab.on .n{background:rgba(255,255,255,.25)}
+  .cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .cells button{border:1px solid var(--border);background:var(--background);border-radius:8px;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted-foreground)}
+  .cells button b{font-family:ui-monospace,monospace;font-size:18px;color:#16a34a;line-height:1.2}
+  .cells button.zero b{color:#f59e0b}
+  .cells button.sel{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 35%,transparent)}
+  .legend{display:flex;flex-direction:column;gap:4px}
+  .legend button{display:flex;gap:8px;text-align:left;padding:6px 8px;border-radius:8px;border:1px solid transparent;font-size:13px;line-height:1.5}
+  .legend button:hover{background:var(--background)}
+  .legend button.on{border-color:var(--primary);background:var(--background)}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .seg button{padding:7px 0;font-weight:600;font-size:13px;color:var(--muted-foreground);background:var(--background)}
+  .seg button+button{border-left:1px solid var(--border)}
+  .seg button.on{background:var(--primary);color:var(--primary-foreground)}
+  .mltab{width:100%;font-size:12px;border-collapse:collapse}
+  .mltab th{text-align:left;font-weight:600;color:var(--muted-foreground);padding:4px 6px;border-bottom:1px solid var(--border)}
+  .mltab td{padding:4px 6px;border-bottom:1px solid var(--border)}
+  .mltab tr.on td{background:color-mix(in srgb,var(--primary) 14%,transparent);font-weight:600}
+  .lbl{position:absolute;left:0;top:0;pointer-events:none}
+  .lbl .dot{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--card)}
+  .lbl .ln{position:absolute;left:0;top:0;height:1px;background:var(--muted-foreground);opacity:.7}
+  .lbl .tx{position:absolute;transform:translateY(-50%);font-size:12px;line-height:1.35;padding:2px 7px;border-radius:6px;white-space:nowrap;color:var(--foreground);background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--border)}
+  .lbl .tx.left{transform:translate(-100%,-50%)}
+  .lbl .tx.clickable{pointer-events:auto;cursor:pointer}
+  .lbl .tx.clickable:hover{border-color:var(--primary)}
+  .lbl .tx.hl{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 35%,transparent)}
+  #banner{position:absolute;top:12px;left:50%;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100% - 24px);padding:8px 14px;border-radius:10px;font-size:13px;line-height:1.5;background:var(--card);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:5}
+  #banner.show{opacity:1;transform:translate(-50%,0)}
+  #banner[data-kind=ok]{border-left:4px solid #22c55e}
+  #banner[data-kind=warn]{border-left:4px solid #f59e0b}
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+<div class="max-w-[1400px] mx-auto p-3 sm:p-4 space-y-3">
+  <header class="flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h1 class="text-lg sm:text-xl font-bold">3D V-NAND 闪存是怎么存数据的？</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">7 步交互图解：从结构到写入、读取、擦除</p>
+    </div>
+    <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+      <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#38bdf8"></span>电子（存储的电荷）</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#4ade80"></span>读取电流</span>
+    </div>
+  </header>
+  <nav id="tabs" class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1"></nav>
+  <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div id="stage" class="relative rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden h-[400px] sm:h-[520px] lg:h-[660px]">
+      <div id="labels" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div id="banner"></div>
+      <div class="absolute left-3 bottom-2 text-xs text-[var(--muted-foreground)] pointer-events-none">拖动旋转 · 滚轮 / 双指缩放 · 右键平移</div>
+    </div>
+    <aside class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col min-w-0">
+      <div id="panel" class="flex-1 space-y-3 text-sm"></div>
+      <div class="flex items-center justify-between pt-3 mt-4 border-t border-[var(--border)]">
+        <button id="prev" class="btn">← 上一步</button>
+        <span id="stepno" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+        <button id="next" class="btn btn-primary">下一步 →</button>
+      </div>
+    </aside>
+  </div>
+</div>
+<!--BUNDLE-->
+</body>
+</html>

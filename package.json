@@ -1,0 +1,21 @@
+{
+  "name": "3d-vnand-explainer",
+  "version": "1.0.0",
+  "description": "Seven-step interactive 3D V-NAND learning demo, with an offline single-HTML build.",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node scripts/verify.cjs",
+    "check": "node scripts/verify.cjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+shots/
+dist/bundle.js
+dist/style.css
+.DS_Store
+.env
+.env.*
+!.env.example
